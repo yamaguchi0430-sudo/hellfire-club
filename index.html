@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>激辛地獄倶楽部</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #111;
+  color: white;
+  padding-bottom: 90px;
+}
+header {
+  background: #000;
+  text-align: center;
+  padding: 25px 10px;
+  border-bottom: 3px solid #e52222;
+}
+h1 {
+  color: #ff3535;
+  font-size: 32px;
+  margin: 10px 0;
+}
+.hero {
+  text-align: center;
+  padding: 45px 15px;
+  background: linear-gradient(#500000,#111);
+}
+.hero h2 {
+  font-size: 30px;
+  color: #ff5533;
+}
+section {
+  padding: 20px;
+  max-width: 700px;
+  margin: auto;
+}
+.product {
+  background: #222;
+  border: 1px solid #555;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.pepper {
+  font-size: 80px;
+}
+.price {
+  color: #ff5533;
+  font-size: 26px;
+  font-weight: bold;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  background: #c71919;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+button:hover {
+  background: #e52b2b;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: #000;
+  display: flex;
+  border-top: 2px solid #c71919;
+}
+nav button {
+  background: transparent;
+  font-size: 13px;
+  padding: 14px 2px;
+  flex: 1;
+}
+footer {
+  text-align: center;
+  color: #aaa;
+  padding: 20px;
+}
+</style>
+</head>
+<body>
+
+<header id="home">
+  <h1>激辛地獄倶楽部</h1>
+  <p>HELLFIRE CLUB</p>
+</header>
+
+<div class="hero">
+  <div class="pepper">🌶️</div>
+  <h2>究極の辛さへの挑戦</h2>
+  <p>山口農園 公式販売サイト</p>
+</div>
+
+<section id="products">
+  <h2>商品一覧</h2>
+  <div class="product">
+    <div class="pepper">🌶️</div>
+    <h2>激辛地獄唐辛子</h2>
+    <p>激辛唐辛子粉末</p>
+    <p class="price">680円（税込）</p>
+    <button onclick="notice()">
+      商品を購入する
+    </button>
+  </div>
+</section>
+
+<section id="member">
+  <div class="product">
+    <h2>無料会員登録</h2>
+    <p>激辛地獄倶楽部へようこそ！</p>
+    <p>会員限定特典・ポイント・クーポン</p>
+    <button onclick="notice()">
+      新規会員登録
+    </button>
+    <br><br>
+    <button onclick="notice()">
+      会員ログイン
+    </button>
+  </div>
+</section>
+
+<section id="news">
+  <h2>お知らせ</h2>
+  <p>激辛地獄倶楽部 準備中！</p>
+</section>
+
+<footer>
+  © 山口農園 HELLFIRE CLUB
+</footer>
+
+<nav>
+  <button onclick="go('home')">
+    🏠<br>ホーム
+  </button>
+  <button onclick="go('products')">
+    🛒<br>商品
+  </button>
+  <button onclick="notice()">
+    🎁<br>ポイント
+  </button>
+  <button onclick="go('member')">
+    👤<br>会員
+  </button>
+</nav>
+
+<script>
+function go(id) {
+  document.getElementById(id)
+    .scrollIntoView({behavior:"smooth"});
+}
+function notice() {
+  alert("現在準備中です。");
+}
+</script>
+
+</body>
+</html>
