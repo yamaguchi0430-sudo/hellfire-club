@@ -192,6 +192,12 @@ window.googleLogin = async function() {
   try {
     const result = await signInWithPopup(auth, provider);
     alert(result.user.displayName + "さん、ようこそ！");
+    const member = await loadMember(result.user);
+if (member) {
+  alert("保有ポイント：" + member.points);
+} else {
+  alert("会員情報がまだ登録されていません");
+}
   } catch (error) {
     alert(error.message);
   }
