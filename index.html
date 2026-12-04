@@ -238,6 +238,43 @@ watchMember(auth, async (user) => {
     console.error(error);
   }
 });
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("button, a, [onclick]");
+  if (!button || button.textContent.trim().replace(/\s/g, "") !== "ポイント") return;
+
+  event.preventDefault();
+  event.stopImmediatePropagation();
+
+  const user = auth.currentUser;
+  if (!user) {
+    alert("会員ログインしてください。");
+    return;
+  }
+
+  try {
+    const member = await loadMember(user);
+    if (!member || auth.currentUser?.uid !== user.uid) return;
+
+    const panel = document.createElement("dialog");
+    panel.style.cssText = "width:85%;max-width:400px;background:#222;color:white;border:2px solid #ff4444;border-radius:15px;text-align:center;padding:30px;";
+
+    panel.innerHTML = `
+      <h2>ポイントカード</h2>
+      <p>現在の保有ポイント</p>
+      <h1 style="font-size:48px;color:gold;" id="pointBalance"></h1>
+      <p>HELLFIRE CLUB</p>
+      <button>閉じる</button>
+    `;
+
+    panel.querySelector("#pointBalance").textContent = member.points + " P";
+    panel.querySelector("button").onclick = () => panel.close();
+    panel.addEventListener("close", () => panel.remove());
+    document.body.appendChild(panel);
+    panel.showModal();
+  } catch (error) {
+    alert("ポイントを取得できませんでした。");
+  }
+}, true);
 </script>
 </body>
 </html>
