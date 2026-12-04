@@ -217,6 +217,27 @@ async function loadMember(user) {
   const snapshot = await getDoc(doc(db, "users", user.uid));
   return snapshot.exists() ? snapshot.data() : null;
 }
+import { onAuthStateChanged as watchMember } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const memberPanel = document.createElement("div");
+memberPanel.style.cssText = "padding:20px;margin:15px;background:#222;color:white;text-align:center;border-radius:12px;";
+memberPanel.hidden = true;
+document.body.prepend(memberPanel);
+
+watchMember(auth, async (user) => {
+  memberPanel.hidden = true;
+  if (!user) return;
+  try {
+    const member = await loadMember(user);
+    if (member && auth.currentUser?.uid === user.uid) {
+      memberPanel.textContent =
+        member.name + " 様　保有ポイント：" + member.points;
+      memberPanel.hidden = false;
+    }
+  } catch (error) {
+    console.error(error);
+  }
+});
 </script>
 </body>
 </html>
