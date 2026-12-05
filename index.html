@@ -183,7 +183,7 @@ function notice() {
 
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
-  import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
