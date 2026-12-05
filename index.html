@@ -281,9 +281,10 @@ adminButton.style.cssText = "background:#805500;margin-top:15px;";
 adminButton.hidden = true;
 document.getElementById("member").appendChild(adminButton);
 
-watchMember(auth, (user) => {
+auth.onAuthStateChanged((user) => {
   adminButton.hidden = user?.uid !== "xlBoSRNgbSbFV2q2caXEfEbpbAk1";
 });
+
 
 adminButton.onclick = () => {
   alert("商品管理画面へようこそ！");
