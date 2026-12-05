@@ -284,7 +284,14 @@ document.getElementById("member").appendChild(adminButton);
 onAuthStateChanged(auth, (user) => {
   adminButton.hidden = user?.uid !== "xlBoSRNgbSbFV2q2caXEfEbpbAk1";
 });
+const loginInfo = document.createElement("div");
+document.getElementById("member").prepend(loginInfo);
 
+onAuthStateChanged(auth, (user) => {
+  loginInfo.textContent = user
+    ? (user.displayName || "会員") + " 様 ログイン中"
+    : "";
+});
 
 adminButton.onclick = () => {
   alert("商品管理画面へようこそ！");
