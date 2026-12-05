@@ -281,7 +281,7 @@ adminButton.style.cssText = "background:#805500;margin-top:15px;";
 adminButton.hidden = true;
 document.getElementById("member").appendChild(adminButton);
 
-auth.onAuthStateChanged((user) => {
+onAuthStateChanged(auth, (user) => {
   adminButton.hidden = user?.uid !== "xlBoSRNgbSbFV2q2caXEfEbpbAk1";
 });
 
