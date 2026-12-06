@@ -105,17 +105,7 @@ footer {
 </div>
 
 <section id="products">
-  <h2>商品一覧</h2>
-  <div class="product">
-    <div class="pepper">🌶️</div>
-    <h2>激辛地獄唐辛子</h2>
-    <p>激辛唐辛子粉末</p>
-    <p class="price">680円（税込）</p>
-    <button onclick="notice()">
-      商品を購入する
-    </button>
-  </div>
-</section>
+  </section>
 
 <section id="member">
   <div class="product">
@@ -388,6 +378,7 @@ watchProducts(productCollection(db, "products"), (snapshot) => {
   productList.textContent = "商品を取得できませんでした";
   console.error(error);
 });
+
 </script>
 
 </body>
