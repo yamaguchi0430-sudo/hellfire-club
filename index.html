@@ -375,7 +375,14 @@ watchProducts(productCollection(db, "products"), (snapshot) => {
 buy.textContent = "商品を購入する";
 buy.disabled = !(p.stock > 0);
 buy.onclick = () => {
-  alert(p.name + "\n" + p.price + "円（税込）\n購入手続きは準備中です。");
+ const qty = prompt("購入数量を入力してください", "1");
+if (qty === null) return;
+const n = Number(qty);
+if (!Number.isInteger(n) || n < 1 || n > p.stock) {
+  alert("在庫の範囲内で数量を入力してください。");
+  return;
+}
+alert("商品：" + p.name + "\n数量：" + n + "個\n商品合計：" + (p.price * n) + "円（税込）\n購入手続きは準備中です。");
 };
 card.append(name, price, stock, buy);
     productList.appendChild(card);
