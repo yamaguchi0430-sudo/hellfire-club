@@ -371,7 +371,13 @@ watchProducts(productCollection(db, "products"), (snapshot) => {
     const stock = document.createElement("p");
     stock.textContent = p.stock > 0 ? "在庫あり" : "売り切れ";
 
-    card.append(name, price, stock);
+    const buy = document.createElement("button");
+buy.textContent = "商品を購入する";
+buy.disabled = !(p.stock > 0);
+buy.onclick = () => {
+  alert("現在準備中です。");
+};
+card.append(name, price, stock, buy);
     productList.appendChild(card);
   });
 }, (error) => {
