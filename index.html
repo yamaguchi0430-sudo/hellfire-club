@@ -298,18 +298,55 @@ adminButton.onclick = () => {
 
   const panel = document.createElement("dialog");
   panel.style.cssText = "background:#222;color:white;width:90%;max-width:400px;border:2px solid gold;border-radius:15px;padding:20px;";
+
   panel.innerHTML = `
     <h2>商品管理</h2>
     <p>商品名</p>
-    <input type="text" placeholder="商品名を入力">
+    <input id="productName" type="text">
     <p>販売価格（税込）</p>
-    <input type="number" min="0" placeholder="680">
+    <input id="productPrice" type="number" min="0">
     <p>在庫数</p>
-    <input type="number" min="0" placeholder="100">
-    <p>商品登録機能は準備中です</p>
-    <button>閉じる</button>
+    <input id="productStock" type="number" min="0">
+    <br><br>
+    <button id="saveProduct">商品登録</button>
+    <button id="closeAdmin">閉じる</button>
   `;
-  panel.querySelector("button").onclick = () => panel.close();
+
+  const save = panel.querySelector("#saveProduct");
+
+  save.onclick = async () => {
+    const name = panel.querySelector("#productName").value.trim();
+    const p = panel.querySelector("#productPrice").value;
+    const s = panel.querySelector("#productStock").value;
+    const price = Number(p);
+    const stock = Number(s);
+
+    if (!name || !p || !s ||
+        !Number.isSafeInteger(price) ||
+        !Number.isSafeInteger(stock) ||
+        price < 0 || stock < 0) {
+      alert("正しい商品情報を入力してください");
+      return;
+    }
+
+    save.disabled = true;
+
+    try {
+      await setDoc(doc(db, "products", crypto.randomUUID()), {
+        name: name,
+        price: price,
+        stock: stock
+      });
+      alert("商品を登録しました！");
+      panel.close();
+    } catch (error) {
+      alert("登録できませんでした：" + error.message);
+    } finally {
+      save.disabled = false;
+    }
+  };
+
+  panel.querySelector("#closeAdmin").onclick = () => panel.close();
   panel.addEventListener("close", () => panel.remove());
   document.body.appendChild(panel);
   panel.showModal();
