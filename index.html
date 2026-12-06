@@ -375,7 +375,7 @@ watchProducts(productCollection(db, "products"), (snapshot) => {
 buy.textContent = "商品を購入する";
 buy.disabled = !(p.stock > 0);
 buy.onclick = () => {
-  alert("現在準備中です。");
+  alert(p.name + "\n" + p.price + "円（税込）\n購入手続きは準備中です。");
 };
 card.append(name, price, stock, buy);
     productList.appendChild(card);
