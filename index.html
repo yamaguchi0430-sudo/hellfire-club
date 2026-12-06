@@ -351,6 +351,43 @@ adminButton.onclick = () => {
   document.body.appendChild(panel);
   panel.showModal();
 };
+import {
+  collection as productCollection,
+  onSnapshot as watchProducts
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const productList = document.createElement("section");
+productList.style.cssText = "padding:20px;color:white;";
+document.getElementById("member").before(productList);
+
+watchProducts(productCollection(db, "products"), (snapshot) => {
+  productList.replaceChildren();
+
+  const heading = document.createElement("h2");
+  heading.textContent = "商品一覧";
+  productList.appendChild(heading);
+
+  snapshot.forEach((item) => {
+    const p = item.data();
+    const card = document.createElement("div");
+    card.style.cssText = "background:#222;border:1px solid gold;border-radius:12px;padding:20px;margin:15px 0;";
+
+    const name = document.createElement("h3");
+    name.textContent = p.name;
+
+    const price = document.createElement("p");
+    price.textContent = p.price + "円（税込）";
+
+    const stock = document.createElement("p");
+    stock.textContent = p.stock > 0 ? "在庫あり" : "売り切れ";
+
+    card.append(name, price, stock);
+    productList.appendChild(card);
+  });
+}, (error) => {
+  productList.textContent = "商品を取得できませんでした";
+  console.error(error);
+});
 </script>
 
 </body>
