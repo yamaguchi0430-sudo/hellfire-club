@@ -392,10 +392,16 @@ if (!confirm("商品：" + p.name + "\n数量：" + n + "個\n商品合計：" +
 
 buy.disabled = true;
 try {
+  const userSnap = await getDoc(doc(db, "users", user.uid));
+const shipping = userSnap.data() || {};
   await setDoc(doc(db, "orders", crypto.randomUUID()), {
     userId: user.uid,
     productId: item.id,
     quantity: n,
+    name: shipping.name || "",
+postalCode: shipping.postalCode || "",
+address: shipping.address || "",
+phone: shipping.phone || "",
     createdAt: serverTimestamp()
   });
 alert("注文を受け付けました。");
