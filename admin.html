@@ -1,3 +1,4 @@
+ 
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -21,6 +22,9 @@ button {
   cursor: pointer;
   margin: 5px;
 }
+button:disabled {
+  opacity: 0.5;
+}
 .order {
   background: #222;
   border: 1px solid #666;
@@ -29,6 +33,11 @@ button {
   margin: 12px 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+.shipping {
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 15px;
 }
 </style>
 </head>
@@ -64,7 +73,8 @@ import {
   getDoc,
   doc,
   query,
-  orderBy
+  orderBy,
+  updateDoc
 } from
 "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -91,6 +101,7 @@ try {
   }
 
   const config = {};
+
   for (const item of match[1].matchAll(
     /(\w+)\s*:\s*["']([^"']+)["']/g
   )) {
@@ -116,8 +127,10 @@ try {
 
     try {
       const snapshot = await getDocs(
-        query(collection(db, "orders"),
-        orderBy("createdAt", "desc"))
+        query(
+          collection(db, "orders"),
+          orderBy("createdAt", "desc")
+        )
       );
 
       const fragment = document.createDocumentFragment();
@@ -142,10 +155,11 @@ try {
 
           if (member.exists()) {
             memberName = member.data().name || "未登録";
+
             memberName +=
-  "\n郵便番号：" + (member.data().postalCode || "未登録") +
-  "\n現在の登録住所：" + (member.data().address || "未登録") +
-  "\n電話番号：" + (member.data().phone || "未登録");
+              "\n郵便番号：" + (member.data().postalCode || "未登録") +
+              "\n現在の登録住所：" + (member.data().address || "未登録") +
+              "\n電話番号：" + (member.data().phone || "未登録");
           }
         } catch (error) {
           memberName = "取得できません";
@@ -157,29 +171,79 @@ try {
         const card = document.createElement("div");
         card.className = "order";
 
-       card.textContent =
-  "注文日時：" + (date || "不明") +
-  "\n商品：" + name +
-  "\n数量：" + data.quantity + "個" +
-  "\n購入者名：" + (data.name || memberName) +
-  "\n郵便番号：" + (data.postalCode || "未登録") +
-  "\n住所：" + (data.address || "未登録") +
-  "\n電話番号：" + (data.phone || "未登録") +
-  "\n会員ID：" + data.userId +
-  "\n注文番号：" + item.id;
+        card.textContent =
+          "注文日時：" + (date || "不明") +
+          "\n商品：" + name +
+          "\n数量：" + data.quantity + "個" +
+          "\n購入者名：" + (data.name || memberName) +
+          "\n郵便番号：" + (data.postalCode || "未登録") +
+          "\n住所：" + (data.address || "未登録") +
+          "\n電話番号：" + (data.phone || "未登録") +
+          "\n会員ID：" + data.userId +
+          "\n注文番号：" + item.id;
 
+        const shipped = data.status === "発送済み";
+
+        const shipping = document.createElement("div");
+        shipping.className = "shipping";
+
+        shipping.textContent =
+          "発送状況：" + (shipped ? "発送済み" : "未発送");
+
+        shipping.style.color =
+          shipped ? "#55dd77" : "#ffbb44";
+
+        card.appendChild(shipping);
+
+        const shippingButton = document.createElement("button");
+
+        shippingButton.textContent =
+          shipped ? "未発送に戻す" : "発送済みにする";
+
+        shippingButton.style.background =
+          shipped ? "#555555" : "#228844";
+
+        shippingButton.onclick = async () => {
+
+          const nextStatus =
+            shipped ? "未発送" : "発送済み";
+
+          if (!confirm(nextStatus + "に変更しますか？")) {
+            return;
+          }
+
+          shippingButton.disabled = true;
+
+          try {
+            await updateDoc(
+              doc(db, "orders", item.id),
+              { status: nextStatus }
+            );
+
+            await loadOrders();
+
+          } catch (error) {
+            alert("発送状況を変更できませんでした。");
+            shippingButton.disabled = false;
+          }
+        };
+
+        card.appendChild(shippingButton);
         fragment.appendChild(card);
       }
 
       if (run !== generation) return;
 
       orders.replaceChildren(fragment);
+
       status.textContent =
         "注文件数：" + snapshot.size + "件";
 
     } catch (error) {
       if (run !== generation) return;
+
       orders.replaceChildren();
+
       status.textContent =
         "注文を取得できません。管理者権限を確認してください。";
     }
