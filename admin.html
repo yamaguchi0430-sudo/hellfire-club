@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>激辛地獄倶楽部 注文管理</title>
+<style>
+body {
+  background: #111;
+  color: white;
+  font-family: sans-serif;
+  padding: 20px;
+}
+h1 { color: #ff4444; }
+button {
+  background: #cc2222;
+  color: white;
+  padding: 14px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 5px;
+}
+.order {
+  background: #222;
+  border: 1px solid #666;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<h1>激辛地獄倶楽部</h1>
+<h2>管理者専用・注文一覧</h2>
+
+<button id="login">管理者ログイン</button>
+<button id="logout">ログアウト</button>
+<button id="refresh">注文一覧を更新</button>
+
+<p id="status">接続準備中</p>
+<div id="orders"></div>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  getDoc,
+  doc,
+  query,
+  orderBy
+} from
+"https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const status = document.getElementById("status");
+const orders = document.getElementById("orders");
+
+try {
+  const response = await fetch("./index.html", {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error("接続設定を取得できません");
+  }
+
+  const html = await response.text();
+
+  const match = html.match(
+    /const\s+firebaseConfig\s*=\s*\{([\s\S]*?)\}/
+  );
+
+  if (!match) {
+    throw new Error("Firebase設定が見つかりません");
+  }
+
+  const config = {};
+  for (const item of match[1].matchAll(
+    /(\w+)\s*:\s*["']([^"']+)["']/g
+  )) {
+    config[item[1]] = item[2];
+  }
+
+  const app = initializeApp(config);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let generation = 0;
+
+  async function loadOrders() {
+    const run = ++generation;
+    orders.replaceChildren();
+
+    if (!auth.currentUser) {
+      status.textContent = "ログインしてください";
+      return;
+    }
+
+    status.textContent = "注文を読み込み中";
+
+    try {
+      const snapshot = await getDocs(
+        query(collection(db, "orders"),
+        orderBy("createdAt", "desc"))
+      );
+
+      const fragment = document.createDocumentFragment();
+
+      for (const item of snapshot.docs) {
+        const data = item.data();
+        const product = await getDoc(
+          doc(db, "products", data.productId)
+        );
+
+        const name = product.exists()
+          ? product.data().name
+          : data.productId;
+
+        const date = data.createdAt
+          ?.toDate().toLocaleString("ja-JP");
+
+        const card = document.createElement("div");
+        card.className = "order";
+
+        card.textContent =
+          "注文日時：" + (date || "不明") +
+          "\n商品：" + name +
+          "\n数量：" + data.quantity + "個" +
+          "\n会員ID：" + data.userId +
+          "\n注文番号：" + item.id;
+
+        fragment.appendChild(card);
+      }
+
+      if (run !== generation) return;
+
+      orders.replaceChildren(fragment);
+      status.textContent =
+        "注文件数：" + snapshot.size + "件";
+
+    } catch (error) {
+      if (run !== generation) return;
+      orders.replaceChildren();
+      status.textContent =
+        "注文を取得できません。管理者権限を確認してください。";
+    }
+  }
+
+  document.getElementById("login").onclick =
+    async () => {
+      try {
+        await signInWithPopup(
+          auth, new GoogleAuthProvider()
+        );
+      } catch (error) {
+        status.textContent = "ログインできませんでした";
+      }
+    };
+
+  document.getElementById("logout").onclick =
+    async () => {
+      ++generation;
+      orders.replaceChildren();
+      await signOut(auth);
+    };
+
+  document.getElementById("refresh").onclick =
+    loadOrders;
+
+  onAuthStateChanged(auth, loadOrders);
+
+} catch (error) {
+  status.textContent = error.message;
+}
+</script>
+</body>
+</html>
