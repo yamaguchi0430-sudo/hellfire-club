@@ -142,6 +142,10 @@ try {
 
           if (member.exists()) {
             memberName = member.data().name || "未登録";
+            memberName +=
+  "\n郵便番号：" + (member.data().postalCode || "未登録") +
+  "\n現在の登録住所：" + (member.data().address || "未登録") +
+  "\n電話番号：" + (member.data().phone || "未登録");
           }
         } catch (error) {
           memberName = "取得できません";
