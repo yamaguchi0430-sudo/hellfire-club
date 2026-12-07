@@ -413,6 +413,57 @@ card.append(name, price, stock, buy);
   console.error(error);
 });
 
+const addressButton = document.createElement("button");
+addressButton.textContent = "お届け先登録・変更";
+addressButton.style.cssText =
+  "display:block;width:90%;margin:20px auto;padding:15px;background:#cc2222;color:white;border:0;border-radius:8px;";
+
+document.body.appendChild(addressButton);
+
+addressButton.onclick = async () => {
+  const user = auth.currentUser;
+
+  if (!user) {
+    alert("先にログインしてください。");
+    return;
+  }
+
+  try {
+    const ref = doc(db, "users", user.uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      alert("先に会員登録してください。");
+      return;
+    }
+
+    const data = snap.data();
+
+    const name = prompt("お名前", data.name || "");
+    if (!name || !name.trim()) return;
+
+    const postalCode = prompt("郵便番号", data.postalCode || "");
+    if (!postalCode || !postalCode.trim()) return;
+
+    const address = prompt("お届け先住所", data.address || "");
+    if (!address || !address.trim()) return;
+
+    const phone = prompt("電話番号", data.phone || "");
+    if (!phone || !phone.trim()) return;
+
+    await setDoc(ref, {
+      name: name.trim(),
+      postalCode: postalCode.trim(),
+      address: address.trim(),
+      phone: phone.trim()
+    }, { merge: true });
+
+    alert("お届け先を保存しました。");
+
+  } catch (error) {
+    console.error(error);
+    alert("お届け先の保存に失敗しました。");
+  }
+};
 </script>
 
 </body>
