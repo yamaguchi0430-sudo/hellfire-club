@@ -124,6 +124,7 @@ try {
 
       for (const item of snapshot.docs) {
         const data = item.data();
+
         const product = await getDoc(
           doc(db, "products", data.productId)
         );
@@ -131,6 +132,20 @@ try {
         const name = product.exists()
           ? product.data().name
           : data.productId;
+
+        let memberName = "未登録";
+
+        try {
+          const member = await getDoc(
+            doc(db, "users", data.userId)
+          );
+
+          if (member.exists()) {
+            memberName = member.data().name || "未登録";
+          }
+        } catch (error) {
+          memberName = "取得できません";
+        }
 
         const date = data.createdAt
           ?.toDate().toLocaleString("ja-JP");
@@ -142,6 +157,7 @@ try {
           "注文日時：" + (date || "不明") +
           "\n商品：" + name +
           "\n数量：" + data.quantity + "個" +
+          "\n会員名：" + memberName +
           "\n会員ID：" + data.userId +
           "\n注文番号：" + item.id;
 
