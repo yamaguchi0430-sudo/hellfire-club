@@ -157,13 +157,16 @@ try {
         const card = document.createElement("div");
         card.className = "order";
 
-        card.textContent =
-          "注文日時：" + (date || "不明") +
-          "\n商品：" + name +
-          "\n数量：" + data.quantity + "個" +
-          "\n会員名：" + memberName +
-          "\n会員ID：" + data.userId +
-          "\n注文番号：" + item.id;
+       card.textContent =
+  "注文日時：" + (date || "不明") +
+  "\n商品：" + name +
+  "\n数量：" + data.quantity + "個" +
+  "\n購入者名：" + (data.name || memberName) +
+  "\n郵便番号：" + (data.postalCode || "未登録") +
+  "\n住所：" + (data.address || "未登録") +
+  "\n電話番号：" + (data.phone || "未登録") +
+  "\n会員ID：" + data.userId +
+  "\n注文番号：" + item.id;
 
         fragment.appendChild(card);
       }
