@@ -424,7 +424,7 @@ addressButton.textContent = "お届け先登録・変更";
 addressButton.style.cssText =
   "display:block;width:90%;margin:20px auto;padding:15px;background:#cc2222;color:white;border:0;border-radius:8px;";
 
-document.body.appendChild(addressButton);
+document.getElementById("member").appendChild(addressButton);
 
 addressButton.onclick = async () => {
   const user = auth.currentUser;
