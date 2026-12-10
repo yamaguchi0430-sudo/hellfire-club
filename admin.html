@@ -74,7 +74,7 @@ import {
   doc,
   query,
   orderBy,
-  updateDoc
+  updateDoc, runTransaction
 } from
 "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -215,10 +215,57 @@ try {
           shippingButton.disabled = true;
 
           try {
-            await updateDoc(
-              doc(db, "orders", item.id),
-              { status: nextStatus }
-            );
+          await runTransaction(db, async (tx) => {
+  const orderRef = doc(db, "orders", item.id);
+  const orderSnap = await tx.get(orderRef);
+
+  if (!orderSnap.exists()) {
+    throw new Error("注文が見つかりません");
+  }
+
+  const orderData = orderSnap.data();
+
+  if (nextStatus === "発送済み" &&
+      orderData.pointsAwarded !== true &&
+      orderData.status !== "発送済み") {
+
+    const userRef = doc(db, "users", orderData.userId);
+    const productRef = doc(db, "products", orderData.productId);
+
+    const userSnap = await tx.get(userRef);
+    const productSnap = await tx.get(productRef);
+
+    if (!userSnap.exists() || !productSnap.exists()) {
+      throw new Error("会員または商品が見つかりません");
+    }
+
+    const price = orderData.unitPrice ?? productSnap.data().price;
+    const quantity = orderData.quantity;
+    const currentPoints = userSnap.data().points;
+
+    if (!Number.isSafeInteger(price) || price < 0 ||
+        !Number.isSafeInteger(quantity) || quantity <= 0 ||
+        !Number.isSafeInteger(currentPoints) || currentPoints < 0) {
+      throw new Error("価格またはポイントが不正です");
+    }
+
+    const earned = Math.floor(price * quantity / 100);
+
+    tx.update(userRef, {
+      points: currentPoints + earned
+    });
+
+    tx.update(orderRef, {
+      status: "発送済み",
+      pointsAwarded: true
+    });
+
+  } else {
+    tx.update(orderRef, {
+      status: nextStatus
+    });
+  }
+});
 
             await loadOrders();
 
