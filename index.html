@@ -283,14 +283,19 @@ onAuthStateChanged(auth, (user) => {
     : "";
 });
 
-adminButton.onclick = () => {
-  if (adminButton.hidden || !auth.currentUser) return;
+adminButton.onclick = async () => {
+  const uid = "xlBoSRNgbSbFV2q2caXEfEbpbAk1";
+  if (auth.currentUser?.uid !== uid) return;
 
   const panel = document.createElement("dialog");
-  panel.style.cssText = "background:#222;color:white;width:90%;max-width:400px;border:2px solid gold;border-radius:15px;padding:20px;";
+  panel.style.cssText = "background:#222;color:white;width:90%;max-width:450px;max-height:85vh;overflow:auto;border:2px solid gold;border-radius:15px;padding:20px;";
 
   panel.innerHTML = `
     <h2>商品管理</h2>
+    <p>登録済み商品</p>
+    <select id="selectProduct" style="width:100%;padding:12px;">
+      <option value="">新規商品登録</option>
+    </select>
     <p>商品名</p>
     <input id="productName" type="text">
     <p>販売価格（税込）</p>
@@ -298,41 +303,105 @@ adminButton.onclick = () => {
     <p>在庫数</p>
     <input id="productStock" type="number" min="0">
     <br><br>
-    <button id="saveProduct">商品登録</button>
+    <button id="saveProduct">登録・変更保存</button>
+    <br><br>
+    <button id="stopProduct">販売停止</button>
+    <br><br>
     <button id="closeAdmin">閉じる</button>
   `;
 
+  const select = panel.querySelector("#selectProduct");
+  const nameInput = panel.querySelector("#productName");
+  const priceInput = panel.querySelector("#productPrice");
+  const stockInput = panel.querySelector("#productStock");
   const save = panel.querySelector("#saveProduct");
+  const stop = panel.querySelector("#stopProduct");
+  const products = new Map();
+
+  try {
+    const snapshot = await getDocs(collection(db, "products"));
+
+    snapshot.forEach(item => {
+      products.set(item.id, item.data());
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.data().name;
+      select.appendChild(option);
+    });
+  } catch (error) {
+    alert("商品一覧を取得できませんでした。");
+    return;
+  }
+
+  if (auth.currentUser?.uid !== uid) return;
+
+  stop.disabled = true;
+
+  select.onchange = () => {
+    const p = products.get(select.value);
+    nameInput.value = p?.name ?? "";
+    priceInput.value = p?.price ?? "";
+    stockInput.value = p?.stock ?? "";
+    stop.disabled = !p;
+  };
 
   save.onclick = async () => {
-    const name = panel.querySelector("#productName").value.trim();
-    const p = panel.querySelector("#productPrice").value;
-    const s = panel.querySelector("#productStock").value;
-    const price = Number(p);
-    const stock = Number(s);
+    if (auth.currentUser?.uid !== uid) return;
 
-    if (!name || !p || !s ||
+    const name = nameInput.value.trim();
+    const price = Number(priceInput.value);
+    const stock = Number(stockInput.value);
+
+    if (!name || priceInput.value === "" ||
+        stockInput.value === "" ||
         !Number.isSafeInteger(price) ||
         !Number.isSafeInteger(stock) ||
         price < 0 || stock < 0) {
-      alert("正しい商品情報を入力してください");
+      alert("正しい商品情報を入力してください。");
       return;
     }
 
     save.disabled = true;
+    stop.disabled = true;
 
     try {
-      await setDoc(doc(db, "products", crypto.randomUUID()), {
+      const id = select.value || crypto.randomUUID();
+
+      await setDoc(doc(db, "products", id), {
         name: name,
         price: price,
         stock: stock
-      });
-      alert("商品を登録しました！");
+      }, { merge: true });
+
+      alert("商品情報を保存しました！");
       panel.close();
     } catch (error) {
-      alert("登録できませんでした：" + error.message);
+      alert("保存できませんでした：" + error.message);
     } finally {
       save.disabled = false;
+      stop.disabled = !select.value;
+    }
+  };
+
+  stop.onclick = async () => {
+    if (auth.currentUser?.uid !== uid || !select.value) return;
+    if (!confirm("この商品の販売を停止しますか？")) return;
+
+    save.disabled = true;
+    stop.disabled = true;
+
+    try {
+      await setDoc(doc(db, "products", select.value), {
+        stock: 0
+      }, { merge: true });
+
+      alert("販売を停止しました。");
+      panel.close();
+    } catch (error) {
+      alert("販売停止に失敗しました：" + error.message);
+    } finally {
+      save.disabled = false;
+      stop.disabled = !select.value;
     }
   };
 
@@ -341,7 +410,7 @@ adminButton.onclick = () => {
   document.body.appendChild(panel);
   panel.showModal();
 };
-import {
+  import {
   collection as productCollection,
   onSnapshot as watchProducts
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
