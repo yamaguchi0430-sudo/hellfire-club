@@ -442,7 +442,7 @@ watchProducts(productCollection(db, "products"), (snapshot) => {
 
     const buy = document.createElement("button");
 buy.textContent = "商品を購入する";
-buy.disabled = !(p.stock > 0);
+buy.disabled = !(p.stock > 0); if (buy.disabled) { buy.style.background = "#555"; buy.textContent = "売り切れ"; }
 buy.onclick = async () => {
  const qty = prompt("購入数量を入力してください", "1");
 if (qty === null) return;
