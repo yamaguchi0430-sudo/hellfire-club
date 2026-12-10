@@ -463,7 +463,7 @@ buy.disabled = true;
 try {
   const userSnap = await getDoc(doc(db, "users", user.uid));
 const shipping = userSnap.data() || {};
-  await setDoc(doc(db, "orders", crypto.randomUUID()), {
+  const orderId = crypto.randomUUID(); await runTransaction(db, async (tx) => { const productRef = doc(db, "products", item.id); const productSnap = await tx.get(productRef); if (!productSnap.exists() || !Number.isInteger(productSnap.data().stock) || productSnap.data().stock < n || productSnap.data().price !== p.price) throw new Error("在庫または価格が変更されました"); tx.update(productRef, {stock: productSnap.data().stock - n, lastOrderId: orderId}); tx.set(doc(db, "orders", orderId), {
     userId: user.uid,
     productId: item.id,
     quantity: n,
@@ -472,7 +472,7 @@ postalCode: shipping.postalCode || "",
 address: shipping.address || "",
 phone: shipping.phone || "",
     createdAt: serverTimestamp()
-  });
+  });});
 alert("注文を受け付けました。");
 } catch (error) {
   alert("注文登録に失敗しました。");
@@ -540,7 +540,7 @@ addressButton.onclick = async () => {
   }
 };
 import {
-  collection, query, where, getDocs
+  collection, query, where, getDocs, runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const historyButton = document.createElement("button");
