@@ -328,7 +328,7 @@ try {
           auth, new GoogleAuthProvider()
         );
       } catch (error) {
-        status.textContent = "ログインできませんでした";
+        status.textContent = "ログインできませんでした：" + error.code + "";
       }
     };
 
