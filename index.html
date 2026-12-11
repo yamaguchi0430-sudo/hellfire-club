@@ -117,7 +117,7 @@ footer {
     </button>
     <br><br>
     <button onclick="googleLogin()">
-      会員ログイン
+      会員ログイン</button><br><br><button onclick="googleLogout()">ログアウト
     </button>
   </div>
 </section>
@@ -173,12 +173,12 @@ function notice() {
 
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
-  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
-window.googleLogin = async function() {
+window.googleLogout = async function() {   await signOut(auth);   location.reload(); };  window.googleLogin = async function() {
   try {
     const result = await signInWithPopup(auth, provider);
     alert(result.user.displayName + "さん、ようこそ！");
