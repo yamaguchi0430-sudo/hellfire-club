@@ -257,10 +257,35 @@ try {
 
     tx.update(orderRef, {
       status: "発送済み",
-      pointsAwarded: true
+      pointsAwarded: true,
+    awardedPoints: earned
     });
 
-  } else {
+ } else if (nextStatus === "未発送" &&
+           orderData.pointsAwarded === true) {
+
+  const userRef = doc(db, "users", orderData.userId);
+  const userSnap = await tx.get(userRef);
+
+  const earned = orderData.awardedPoints;
+  const currentPoints = userSnap.data()?.points;
+
+  if (!Number.isSafeInteger(earned) ||
+      earned < 0 ||
+      !Number.isSafeInteger(currentPoints) ||
+      currentPoints < earned) {
+    throw new Error("ポイントを取り消せません");
+  }
+
+  tx.update(userRef, {
+    points: currentPoints - earned
+  });
+
+  tx.update(orderRef, {
+    status: "未発送",
+    pointsAwarded: false,
+    awardedPoints: 0
+  }); } else {
     tx.update(orderRef, {
       status: nextStatus
     });
