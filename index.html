@@ -466,7 +466,7 @@ const shipping = userSnap.data() || {};
   const orderId = crypto.randomUUID(); await runTransaction(db, async (tx) => { const productRef = doc(db, "products", item.id); const productSnap = await tx.get(productRef); if (!productSnap.exists() || !Number.isInteger(productSnap.data().stock) || productSnap.data().stock < n || productSnap.data().price !== p.price) throw new Error("在庫または価格が変更されました"); tx.update(productRef, {stock: productSnap.data().stock - n, lastOrderId: orderId}); tx.set(doc(db, "orders", orderId), {
     userId: user.uid,
     productId: item.id,
-    quantity: n,
+    quantity: n, unitPrice: p.price,
     name: shipping.name || "",
 postalCode: shipping.postalCode || "",
 address: shipping.address || "",
