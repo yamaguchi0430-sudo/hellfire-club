@@ -171,11 +171,14 @@ try {
         const card = document.createElement("div");
         card.className = "order";
 
-        card.textContent =
+        const unitPrice = data.unitPrice;
+const totalPrice = unitPrice * data.quantity;
+       card.textContent =
           "注文日時：" + (date || "不明") +
           "\n商品：" + name +
           "\n数量：" + data.quantity + "個" +
-          "\n購入者名：" + (data.name || memberName) +
+         "\n単価：" + (unitPrice ?? "不明") + "円" +
+"\n合計金額：" + (Number.isFinite(totalPrice) ? totalPrice + "円" : "不明") + "\n購入者名：" + (data.name || memberName) +
           "\n注文時の郵便番号：" + (data.postalCode || "未登録") +
         "\n注文時の住所：" + (data.address || "未登録") +
          "\n注文時の電話番号：" + (data.phone || "未登録") +
