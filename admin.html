@@ -311,9 +311,14 @@ const totalPrice = unitPrice * data.quantity;
 
       orders.replaceChildren(fragment);
 
-      status.textContent =
-        "注文件数：" + snapshot.size + "件";
+    const shippedCount = snapshot.docs.filter(
+  d => d.data().status === "発送済み"
+).length;
 
+status.textContent =
+  "注文件数：" + snapshot.size + "件" +
+  " ／ 未発送：" + (snapshot.size - shippedCount) + "件" +
+  " ／ 発送済み：" + shippedCount + "件";
     } catch (error) {
       if (run !== generation) return;
 
