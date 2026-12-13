@@ -381,7 +381,11 @@ onAuthStateChanged(auth, (user) => {
     return;
   }
 if (messaging) {
-  console.log("プッシュ通知準備完了");
+  navigator.serviceWorker.register("./firebase-messaging-sw.js")
+    .then(() => {
+      console.log("通知用ファイル登録完了");
+    })
+    .catch(console.error);
 }
   unsubscribeOrders = onSnapshot(
     collection(db, "orders"),
