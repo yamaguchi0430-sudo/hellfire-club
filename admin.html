@@ -49,6 +49,7 @@ button:disabled {
 <button id="login">管理者ログイン</button>
 <button id="logout">ログアウト</button>
 <button id="refresh">注文一覧を更新</button>
+ <button onclick="const m = new SpeechSynthesisUtterance('音声通知を有効にしました'); m.lang = 'ja-JP'; speechSynthesis.speak(m);">🔊 音声通知を有効にする</button>
  <select id="orderFilter">
   <option value="all">全件表示</option>
   <option value="unshipped">未発送のみ</option>
