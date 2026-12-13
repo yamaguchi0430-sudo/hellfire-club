@@ -139,6 +139,10 @@ document.getElementById("pushEnable").onclick = async () => {
       alert("通知が許可されました");
      const vapidKey="BEbuKuN-EgpMieSIHj6yxfiukcpC5CNAxBjVcaR-87EDFa9_iDnCXPu4AYHznFr5IwaxT5-PuuPa53tKKOQcrPw";
  const sw = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+     await navigator.serviceWorker.ready;
+await sw.showNotification("激辛地獄倶楽部", {
+  body: "通知の動作テストです"
+});
    const token = await messagingModule.getToken(messaging, {vapidKey, serviceWorkerRegistration: sw});
   if (!auth.currentUser) {
   alert("管理者ログインが必要です");
