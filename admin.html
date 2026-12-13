@@ -376,7 +376,7 @@ onAuthStateChanged(auth, (user) => {
     collection(db, "orders"),
     () => loadOrders(),
     (error) => {
-      status.textContent = error.message;
+     status.textContent = "注文を取得できません。管理者権限を確認してください。";
     }
   );
 });
