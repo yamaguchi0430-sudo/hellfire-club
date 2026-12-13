@@ -138,7 +138,7 @@ document.getElementById("pushEnable").onclick = async () => {
     if (permission === "granted") {
       alert("通知が許可されました");
      const vapidKey="BEbuKuN-EgpMieSIHj6yxfiukcpC5CNAxBjVcaR-87EDFa9_iDnCXPu4AYHznFr5IwaxT5-PuuPa53tKKOQcrPw";
-     const sw = await navigator.serviceWorker.ready;
+ const sw = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
    const token = await messagingModule.getToken(messaging, {vapidKey, serviceWorkerRegistration: sw});
   if (!auth.currentUser) {
   alert("管理者ログインが必要です");
