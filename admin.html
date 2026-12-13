@@ -72,7 +72,7 @@ import {
 "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-  getFirestore,
+ getFirestore, onSnapshot,
   collection,
   getDocs,
   getDoc,
@@ -359,7 +359,27 @@ status.textContent =
     loadOrders;
  document.getElementById("orderFilter").onchange = loadOrders;
 
-  onAuthStateChanged(auth, loadOrders);
+  let unsubscribeOrders = null;
+
+onAuthStateChanged(auth, (user) => {
+  if (unsubscribeOrders) {
+    unsubscribeOrders();
+    unsubscribeOrders = null;
+  }
+
+  if (!user) {
+    loadOrders();
+    return;
+  }
+
+  unsubscribeOrders = onSnapshot(
+    collection(db, "orders"),
+    () => loadOrders(),
+    (error) => {
+      status.textContent = error.message;
+    }
+  );
+});
 
 } catch (error) {
   status.textContent = error.message;
