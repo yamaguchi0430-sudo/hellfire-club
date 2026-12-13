@@ -140,10 +140,16 @@ document.getElementById("pushEnable").onclick = async () => {
      const vapidKey="BEbuKuN-EgpMieSIHj6yxfiukcpC5CNAxBjVcaR-87EDFa9_iDnCXPu4AYHznFr5IwaxT5-PuuPa53tKKOQcrPw";
      const sw = await navigator.serviceWorker.ready;
    const token = await messagingModule.getToken(messaging, {vapidKey, serviceWorkerRegistration: sw});
-   if (token && auth.currentUser) {
-  await setDoc(doc(db, "adminTokens", auth.currentUser.uid), { token: token }, { merge: true });
+  if (!auth.currentUser) {
+  alert("管理者ログインが必要です");
+  return;
 }
-     alert(token ? "通知登録成功" : "通知登録失敗");
+if (!token) {
+  alert("通知登録失敗");
+  return;
+}
+await setDoc(doc(db, "adminTokens", auth.currentUser.uid), { token: token }, { merge: true });
+alert("データベースへの通知登録成功");
     } else {
       alert("通知が許可されていません");
     }
