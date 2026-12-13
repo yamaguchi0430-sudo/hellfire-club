@@ -117,7 +117,15 @@ try {
   const app = initializeApp(config);
   const auth = getAuth(app);
   const db = getFirestore(app);
-
+const messagingModule = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js").catch(() => null);
+ let messaging = null;
+try {
+  if (messagingModule && await messagingModule.isSupported()) {
+    messaging = messagingModule.getMessaging(app);
+  }
+} catch (e) {
+  console.log(e);
+}
   let generation = 0;
 
   async function loadOrders() {
@@ -372,7 +380,9 @@ onAuthStateChanged(auth, (user) => {
     loadOrders();
     return;
   }
-
+if (messaging) {
+  console.log("プッシュ通知準備完了");
+}
   unsubscribeOrders = onSnapshot(
     collection(db, "orders"),
     (() => {
