@@ -370,7 +370,8 @@ adminButton.onclick = async () => {
       await setDoc(doc(db, "products", id), {
         name: name,
         price: price,
-        stock: stock
+      stock: stock,
+hidden: false
       }, { merge: true });
 
       alert("商品情報を保存しました！");
@@ -392,7 +393,8 @@ adminButton.onclick = async () => {
 
     try {
       await setDoc(doc(db, "products", select.value), {
-        stock: 0
+    stock: 0,
+hidden: true
       }, { merge: true });
 
       alert("販売を停止しました。");
@@ -427,7 +429,8 @@ watchProducts(productCollection(db, "products"), (snapshot) => {
   productList.appendChild(heading);
 
   snapshot.forEach((item) => {
-    const p = item.data();
+   const p = item.data();
+if (p.hidden === true) return;
     const card = document.createElement("div");
     card.style.cssText = "background:#222;border:1px solid gold;border-radius:12px;padding:20px;margin:15px 0;";
 
