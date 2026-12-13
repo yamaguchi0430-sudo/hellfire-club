@@ -81,7 +81,7 @@ import {
   doc,
   query,
   orderBy,
-  updateDoc, runTransaction
+ updateDoc, runTransaction, setDoc
 } from
 "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -140,6 +140,9 @@ document.getElementById("pushEnable").onclick = async () => {
      const vapidKey="BEbuKuN-EgpMieSIHj6yxfiukcpC5CNAxBjVcaR-87EDFa9_iDnCXPu4AYHznFr5IwaxT5-PuuPa53tKKOQcrPw";
      const sw = await navigator.serviceWorker.ready;
    const token = await messagingModule.getToken(messaging, {vapidKey, serviceWorkerRegistration: sw});
+   if (token && auth.currentUser) {
+  await setDoc(doc(db, "adminTokens", auth.currentUser.uid), { token: token }, { merge: true });
+}
      alert(token ? "通知登録成功" : "通知登録失敗");
     } else {
       alert("通知が許可されていません");
