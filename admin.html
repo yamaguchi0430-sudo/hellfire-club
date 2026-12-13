@@ -416,7 +416,17 @@ if (messaging) {
       try {
         const msg = new SpeechSynthesisUtterance("新しい注文が入りました");
         msg.lang = "ja-JP";
-        if (window.orderAudio && window.orderAudio.state === "running") {   const a = window.orderAudio;   const o = a.createOscillator();   o.connect(a.destination);   o.frequency.value = 880;   o.start();   o.stop(a.currentTime + 0.5); } speechSynthesis.speak(msg);
+        if (window.orderAudio) {
+  const a = window.orderAudio;
+  a.resume().then(() => {
+    const o = a.createOscillator();
+    o.connect(a.destination);
+    o.frequency.value = 880;
+    o.start();
+    o.stop(a.currentTime + 0.5);
+  }).catch(console.error);
+}
+speechSynthesis.speak(msg);
       } catch (e) {
         console.log(e);
       }
