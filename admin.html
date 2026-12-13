@@ -137,6 +137,10 @@ document.getElementById("pushEnable").onclick = async () => {
     const permission = await Notification.requestPermission();
     if (permission === "granted") {
       alert("通知が許可されました");
+     const vapidkey="BEbuKuN-EgpMieSIHj6yxfiukcpC5CNAxBjVcaR-87EDFa9_iDnCXPu4AYHznFr5IwaxT5-PuuPa53tKKOQcrPw";
+     const sw = await navigator.serviceWorker.ready;
+     const token = await messaging.getToken({vapidKey, serviceWorkerRegistration: sw});
+     alert(token ? "通知登録成功" : "通知登録失敗");
     } else {
       alert("通知が許可されていません");
     }
