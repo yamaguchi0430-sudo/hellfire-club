@@ -214,21 +214,39 @@ memberPanel.style.cssText = "padding:20px;margin:15px;background:#222;color:whit
 memberPanel.hidden = true;
 document.body.prepend(memberPanel);
 
-watchMember(auth, async (user) => {
+import { onSnapshot as watchMemberData } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+let stopMemberWatch = null;
+
+watchMember(auth, (user) => {
+  if (stopMemberWatch) {
+    stopMemberWatch();
+    stopMemberWatch = null;
+  }
+
   memberPanel.hidden = true;
   if (!user) return;
-  try {
-    const member = await loadMember(user);
-    if (member && auth.currentUser?.uid === user.uid) {
+
+  stopMemberWatch = watchMemberData(
+    doc(db, "users", user.uid),
+    (snapshot) => {
+      if (auth.currentUser?.uid !== user.uid) return;
+
+      if (!snapshot.exists()) {
+        memberPanel.hidden = true;
+        return;
+      }
+
+      const member = snapshot.data();
       memberPanel.textContent =
-        member.name + " 様　保有ポイント：" + member.points;
+        member.name + " 様　保有ポイント：" + (member.points ?? 0);
       memberPanel.hidden = false;
+    },
+    (error) => {
+      console.error(error);
     }
-  } catch (error) {
-    console.error(error);
-  }
-});
-document.addEventListener("click", async (event) => {
+  );
+});document.addEventListener("click", async (event) => {
   const button = event.target.closest("button, a, [onclick]");
   if (!button || !button.textContent.trim().endsWith("ポイント")) return;
 
