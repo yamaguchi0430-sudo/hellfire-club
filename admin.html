@@ -374,7 +374,22 @@ onAuthStateChanged(auth, (user) => {
 
   unsubscribeOrders = onSnapshot(
     collection(db, "orders"),
-    () => loadOrders(),
+    (() => {
+  let first = true;
+  return (snapshot) => {
+    if (!first && snapshot.docChanges().some(c => c.type === "added")) {
+      try {
+        const msg = new SpeechSynthesisUtterance("新しい注文が入りました");
+        msg.lang = "ja-JP";
+        speechSynthesis.speak(msg);
+      } catch (e) {
+        console.log(e);
+      }
+    }
+    first = false;
+    loadOrders();
+  };
+})(),
     (error) => {
      status.textContent = "注文を取得できません。管理者権限を確認してください。";
     }
