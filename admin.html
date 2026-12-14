@@ -140,7 +140,7 @@ document.getElementById("pushEnable").onclick = async () => {
      const vapidKey="BEbuKuN-EgpMieSIHj6yxfiukcpC5CNAxBjVcaR-87EDFa9_iDnCXPu4AYHznFr5IwaxT5-PuuPa53tKKOQcrPw";
  const sw = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
      await navigator.serviceWorker.ready;
-await sw.showNotification("激辛地獄倶楽部", {
+await (await navigator.serviceWorker.ready).showNotification("激辛地獄倶楽部", {
   body: "通知の動作テストです"
 });
    const token = await messagingModule.getToken(messaging, {vapidKey, serviceWorkerRegistration: sw});
