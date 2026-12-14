@@ -451,7 +451,10 @@ watchProducts(productCollection(db, "products"), (snapshot) => {
 if (p.hidden === true) return;
     const card = document.createElement("div");
     card.style.cssText = "background:#222;border:1px solid gold;border-radius:12px;padding:20px;margin:15px 0;";
-
+const img = document.createElement("img");
+img.src = "pepper.jpg";
+img.style.cssText = "width:100%;max-width:180px;border-radius:8px;";
+card.appendChild(img);
     const name = document.createElement("h3");
     name.textContent = p.name;
 
