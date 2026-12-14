@@ -320,6 +320,8 @@ adminButton.onclick = async () => {
     <input id="productPrice" type="number" min="0">
     <p>在庫数</p>
     <input id="productStock" type="number" min="0">
+    <p>商品写真のファイル名</p>
+<input id="productImage" type="text" placeholder="pepper.jpg">
     <br><br>
     <button id="saveProduct">登録・変更保存</button>
     <br><br>
@@ -332,6 +334,7 @@ adminButton.onclick = async () => {
   const nameInput = panel.querySelector("#productName");
   const priceInput = panel.querySelector("#productPrice");
   const stockInput = panel.querySelector("#productStock");
+  const imageInput = panel.querySelector("#productImage");
   const save = panel.querySelector("#saveProduct");
   const stop = panel.querySelector("#stopProduct");
   const products = new Map();
@@ -360,6 +363,7 @@ adminButton.onclick = async () => {
     nameInput.value = p?.name ?? "";
     priceInput.value = p?.price ?? "";
     stockInput.value = p?.stock ?? "";
+    imageInput.value = p?.image ?? "";
     stop.disabled = !p;
   };
 
@@ -369,6 +373,7 @@ adminButton.onclick = async () => {
     const name = nameInput.value.trim();
     const price = Number(priceInput.value);
     const stock = Number(stockInput.value);
+    const image = imageInput.value.trim();
 
     if (!name || priceInput.value === "" ||
         stockInput.value === "" ||
@@ -389,6 +394,7 @@ adminButton.onclick = async () => {
         name: name,
         price: price,
       stock: stock,
+        image: image,
 hidden: false
       }, { merge: true });
 
@@ -452,7 +458,7 @@ if (p.hidden === true) return;
     const card = document.createElement("div");
     card.style.cssText = "background:#222;border:1px solid gold;border-radius:12px;padding:20px;margin:15px 0;";
 const img = document.createElement("img");
-img.src = "pepper.jpg";
+img.src = p.image || "pepper.jpg";
 img.style.cssText = "width:100%;max-width:180px;border-radius:8px;";
 card.appendChild(img);
     const name = document.createElement("h3");
