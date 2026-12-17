@@ -152,7 +152,12 @@ if (!token) {
   alert("通知登録失敗");
   return;
 }
-await setDoc(doc(db, "adminTokens", auth.currentUser.uid), { token: token }, { merge: true });
+let deviceId = localStorage.getItem("adminDeviceId");
+if (!deviceId) {
+  deviceId = crypto.randomUUID();
+  localStorage.setItem("adminDeviceId", deviceId);
+}
+await setDoc(doc(db, "adminTokens", deviceId), { token: token }, { merge: true });
 alert("データベースへの通知登録成功");
     } else {
       alert("通知が許可されていません");
