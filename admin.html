@@ -123,6 +123,15 @@ const messagingModule = await import("https://www.gstatic.com/firebasejs/13.4.0/
 try {
   if (messagingModule && await messagingModule.isSupported()) {
     messaging = messagingModule.getMessaging(app);
+   messagingModule.onMessage(messaging, async (payload) => {
+  const reg = await navigator.serviceWorker.ready;
+  await reg.showNotification(
+    payload.notification?.title || "激辛地獄倶楽部",
+    {
+      body: payload.notification?.body || "新しい注文が入りました"
+    }
+  );
+});
   }
 } catch (e) {
   console.log(e);
