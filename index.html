@@ -486,7 +486,13 @@ if (!user) {
   alert("先にログインしてください。");
   return;
 }
-
+const method = prompt("お支払い方法を選んでください。\n1：銀行振込\n2：クレジットカード", "1");
+if (method === null) return;
+if (method !== "1" && method !== "2") {
+  alert("1または2を入力してください。");
+  return;
+}
+const paymentMethod = method === "1" ? "銀行振込" : "クレジットカード";
 if (!confirm("商品：" + p.name + "\n数量：" + n + "個\n商品合計：" + (p.price * n) + "円（税込）\n注文を送信しますか？")) return;
 
 buy.disabled = true;
@@ -497,13 +503,22 @@ const shipping = userSnap.data() || {};
     userId: user.uid,
     productId: item.id,
     quantity: n, unitPrice: p.price,
+paymentMethod: paymentMethod,
+paymentStatus: "未払い",
     name: shipping.name || "",
 postalCode: shipping.postalCode || "",
 address: shipping.address || "",
 phone: shipping.phone || "",
     createdAt: serverTimestamp()
   });});
-alert("注文を受け付けました。");
+if (method === "2") {
+  alert("テスト決済画面に移動します。注文数量は" + n + "個です。");
+  window.location.href =
+    "https://buy.stripe.com/test_7sY7sEc8acb71Se5KTdEs00?client_reference_id=" +
+    encodeURIComponent(orderId);
+} else {
+  alert("銀行振込で注文を受け付けました。");
+}
 } catch (error) {
   alert("注文登録に失敗しました。");
 } finally {
