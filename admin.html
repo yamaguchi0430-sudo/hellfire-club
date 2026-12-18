@@ -248,7 +248,9 @@ const totalPrice = unitPrice * data.quantity;
          "\n注文時の電話番号：" + (data.phone || "未登録") +
           "\n会員ID：" + data.userId +
           "\n注文番号：" + item.id;
-
+card.textContent +=
+  "\n支払い方法：" + (data.paymentMethod || "未登録") +
+  "\n支払い状況：" + (data.paymentStatus || "未確認");
         const shipped = data.status === "発送済み";
 
         const shipping = document.createElement("div");
