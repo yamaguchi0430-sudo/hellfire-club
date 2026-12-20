@@ -293,6 +293,13 @@ card.textContent +=
   }
 
   const orderData = orderSnap.data();
+           if (
+  nextStatus === "発送済み" &&
+  orderData.paymentStatus !== "支払い済み" &&
+  orderData.paymentStatus !== "テスト支払い済み"
+) {
+  throw new Error("支払いが確認できていません。");
+}
 
   if (nextStatus === "発送済み" &&
       orderData.pointsAwarded !== true &&
