@@ -517,7 +517,18 @@ if (method === "2") {
     "https://buy.stripe.com/test_7sY7sEc8acb71Se5KTdEs00?client_reference_id=" +
     encodeURIComponent(orderId);
 } else {
-  alert("銀行振込で注文を受け付けました。");
+  alert(
+  "銀行振込で注文を受け付けました。\n\n" +
+  "【お振込先】\n" +
+  "銀行名：設定予定\n" +
+  "支店名：設定予定\n" +
+  "口座種別：設定予定\n" +
+  "口座番号：設定予定\n" +
+  "口座名義：設定予定\n\n" +
+  "振込金額：" + (p.price * n) + "円\n\n" +
+  "ご入金確認後に商品を発送いたします。"
+);
+
 }
 } catch (error) {
   alert("注文登録に失敗しました。");
