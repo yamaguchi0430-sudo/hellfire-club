@@ -263,7 +263,37 @@ card.textContent +=
           shipped ? "#55dd77" : "#ffbb44";
 
         card.appendChild(shipping);
+if (data.paymentMethod === "銀行振込" &&
+    data.paymentStatus === "未払い") {
+  const payButton = document.createElement("button");
+  payButton.textContent = "入金確認";
+  payButton.style.background = "#0066cc";
 
+  payButton.onclick = async () => {
+    if (!confirm("銀行への入金を確認しましたか？")) return;
+
+    try {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "orders", item.id);
+        const snap = await tx.get(ref);
+        if (!snap.exists() ||
+            snap.data().paymentMethod !== "銀行振込" ||
+            snap.data().paymentStatus !== "未払い") {
+          throw new Error("注文状態を確認してください");
+        }
+        tx.update(ref, {
+          paymentStatus: "支払い済み"
+        });
+      });
+      alert("入金確認が完了しました。");
+      location.reload();
+    } catch (error) {
+      alert("入金確認に失敗しました。");
+    }
+  };
+
+  card.appendChild(payButton);
+}
         const shippingButton = document.createElement("button");
 
         shippingButton.textContent =
