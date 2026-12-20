@@ -49,6 +49,7 @@ button:disabled {
 <button id="login">管理者ログイン</button>
 <button id="logout">ログアウト</button>
 <button id="refresh">注文一覧を更新</button>
+<button id="bankSettings" disabled>振込先口座設定</button>
  <button onclick="window.orderAudio = window.orderAudio || new (window.AudioContext || window.webkitAudioContext)(); window.orderAudio.resume().then(() => { const a = window.orderAudio; const o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); o.stop(a.currentTime + 0.5); }).catch(e => alert(e.message));">🔊 通知音を有効にする</button>
 <button id="pushEnable">🔔 プッシュ通知を有効にする</button>
  <select id="orderFilter">
@@ -118,6 +119,57 @@ try {
   const app = initializeApp(config);
   const auth = getAuth(app);
   const db = getFirestore(app);
+ const bankRef = doc(db, "settings", "bank");
+ const bankButton = document.getElementById("bankSettings");
+ const BANK_ADMIN_UID = "xlBoSRNgbSbFV2q2caXEfEbpbAk1";
+
+onAuthStateChanged(auth, (user) => {
+  bankButton.disabled = !user || user.uid !== BANK_ADMIN_UID;
+});
+ bankButton.onclick = async () => {
+  if (auth.currentUser?.uid !== BANK_ADMIN_UID) return;
+
+  try {
+    const snap = await getDoc(bankRef);
+    const old = snap.data() || {};
+
+    const bankName = prompt("銀行名", old.bankName || "");
+    if (bankName === null) return;
+
+    const branchName = prompt("支店名", old.branchName || "");
+    if (branchName === null) return;
+
+    const accountType = prompt("口座種別", old.accountType || "普通");
+    if (accountType === null) return;
+
+    const accountNumber = prompt("口座番号", old.accountNumber || "");
+    if (accountNumber === null) return;
+
+    const accountHolder = prompt("口座名義", old.accountHolder || "");
+    if (accountHolder === null) return;
+
+    if (!bankName.trim() || !branchName.trim() ||
+        !accountType.trim() || !accountNumber.trim() ||
+        !accountHolder.trim()) {
+      alert("すべて入力してください");
+      return;
+    }
+
+    if (!confirm("振込先口座を保存しますか？")) return;
+
+    await setDoc(bankRef, {
+      bankName,
+      branchName,
+      accountType,
+      accountNumber,
+      accountHolder
+    }, { merge: true });
+
+    alert("振込先口座を保存しました");
+  } catch (e) {
+    alert("保存できませんでした：" + e.message);
+  }
+};
 const messagingModule = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging.js").catch(() => null);
  let messaging = null;
 try {
