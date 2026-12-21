@@ -453,7 +453,7 @@ if (data.paymentMethod === "銀行振込" &&
             await loadOrders();
 
           } catch (error) {
-            alert("発送状況を変更できませんでした。");
+          alert("発送状況を変更できませんでした：" + error.message);
             shippingButton.disabled = false;
           }
         };
