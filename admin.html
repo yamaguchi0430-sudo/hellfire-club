@@ -346,6 +346,44 @@ if (data.paymentMethod === "銀行振込" &&
 
   card.appendChild(payButton);
 }
+       if (data.paymentMethod === "銀行振込" &&
+    data.paymentStatus === "支払い済み" &&
+    !shipped) {
+
+  const cancelPayButton = document.createElement("button");
+  cancelPayButton.textContent = "入金確認を取り消す";
+  cancelPayButton.style.background = "#aa6600";
+
+  cancelPayButton.onclick = async () => {
+    if (!confirm("入金確認を取り消しますか？")) return;
+
+    try {
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "orders", item.id);
+        const snap = await tx.get(ref);
+
+        if (!snap.exists() ||
+            snap.data().paymentMethod !== "銀行振込" ||
+            snap.data().paymentStatus !== "支払い済み" ||
+            snap.data().status !== "未発送") {
+          throw new Error("注文状態を確認してください");
+        }
+
+        tx.update(ref, {
+          paymentStatus: "未払い"
+        });
+      });
+
+      alert("入金確認を取り消しました。");
+      location.reload();
+
+    } catch (error) {
+      alert("取り消しに失敗しました：" + error.message);
+    }
+  };
+
+  card.appendChild(cancelPayButton);
+}
         const shippingButton = document.createElement("button");
 
         shippingButton.textContent =
