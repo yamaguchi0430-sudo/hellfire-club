@@ -173,6 +173,9 @@ function notice() {
 
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
+  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
+const functions = getFunctions(app, "asia-northeast1");
+const createCheckout = httpsCallable(functions, "createCheckout");
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const auth = getAuth(app);
@@ -513,9 +516,8 @@ phone: shipping.phone || "",
   });});
 if (method === "2") {
   alert("テスト決済画面に移動します。注文数量は" + n + "個です。");
-  window.location.href =
-    "https://buy.stripe.com/test_7sY7sEc8acb71Se5KTdEs00?client_reference_id=" +
-    encodeURIComponent(orderId);
+const result = await createCheckout({ orderId });
+window.location.href = result.data.url;
 } else {
   try {
   const bankSnap = await getDoc(doc(db, "settings", "bank"));
