@@ -681,6 +681,8 @@ historyButton.onclick = async () => {
   : "") +
 "\n発送状況：" + (order.paymentStatus === "返金済み"
   ? "発送不要（返金済み）"
+  : order.paymentStatus === "未払い"
+  ? "入金待ち"
   : (order.status || "未発送"));
 
       panel.appendChild(card);
