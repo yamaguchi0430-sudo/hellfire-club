@@ -56,6 +56,7 @@ button:disabled {
   <option value="all">全件表示</option>
   <option value="unshipped">未発送のみ</option>
   <option value="shipped">発送済みのみ</option>
+   <option value="cancelled">キャンセル済みのみ</option>
 </select>
 
 <p id="status">接続準備中</p>
@@ -251,7 +252,8 @@ alert("データベースへの通知登録成功");
       for (const item of snapshot.docs) {
         const data = item.data();
        const filter = document.getElementById("orderFilter")?.value || "all";
-if (filter === "unshipped" && data.status === "発送済み") continue;
+if (filter === "unshipped" && (data.status === "発送済み" || data.status === "キャンセル済み" || data.paymentStatus === "返金済み")) continue;
+ if (filter === "cancelled" && data.status !== "キャンセル済み") continue;
 if (filter === "shipped" && data.status !== "発送済み") continue;
 
         const product = await getDoc(
@@ -328,6 +330,51 @@ shipping.style.color =
 
 
         card.appendChild(shipping);
+        if (data.status === "キャンセル済み") {
+          shipping.textContent = "発送状況：キャンセル済み";
+          shipping.style.color = "#aaaaaa";
+          fragment.appendChild(card);
+          continue;
+        }
+        if (data.paymentMethod === "銀行振込" &&
+            data.paymentStatus === "未払い" && data.status === "未発送") {
+          const cancelButton = document.createElement("button");
+          cancelButton.textContent = "注文キャンセル";
+          cancelButton.style.background = "#aa3333";
+          cancelButton.onclick = async () => {
+            if (auth.currentUser?.uid !== BANK_ADMIN_UID) return;
+            if (!confirm("未入金の注文をキャンセルし、在庫を戻しますか？")) return;
+            cancelButton.disabled = true;
+            try {
+              await runTransaction(db, async (tx) => {
+                const ref = doc(db, "orders", item.id);
+                const snap = await tx.get(ref);
+                const o = snap.data();
+                if (!snap.exists() || o.status !== "未発送" ||
+                    o.paymentMethod !== "銀行振込" || o.paymentStatus !== "未払い" ||
+                    o.pointsAwarded === true || o.stockRestored === true) {
+                  throw new Error("キャンセルできない注文状態です");
+                }
+                const productRef = doc(db, "products", o.productId);
+                const productSnap = await tx.get(productRef);
+                const stock = productSnap.data()?.stock;
+                if (!productSnap.exists() || !Number.isSafeInteger(stock) || stock < 0 ||
+                    !Number.isSafeInteger(o.quantity) || o.quantity <= 0 ||
+                    !Number.isSafeInteger(stock + o.quantity)) {
+                  throw new Error("在庫または数量が不正です");
+                }
+                tx.update(productRef, { stock: stock + o.quantity });
+                tx.update(ref, { status: "キャンセル済み", paymentStatus: "キャンセル済み", stockRestored: true });
+              });
+              alert("注文をキャンセルし、在庫を戻しました。");
+              await loadOrders();
+            } catch (error) {
+              alert("キャンセルできませんでした：" + error.message);
+              cancelButton.disabled = false;
+            }
+          };
+          card.appendChild(cancelButton);
+        }
 if (data.paymentMethod === "銀行振込" &&
     data.paymentStatus === "未払い") {
   const payButton = document.createElement("button");
@@ -426,6 +473,7 @@ if (data.paymentMethod === "銀行振込" &&
   }
 
   const orderData = orderSnap.data();
+ if (orderData.status === "キャンセル済み" || orderData.paymentStatus === "返金済み") throw new Error("終了した注文です");
            if (
   nextStatus === "発送済み" &&
   orderData.paymentStatus !== "支払い済み" &&
@@ -532,11 +580,13 @@ const shippedCount = snapshot.docs.filter(
        d.data().paymentStatus !== "返金済み"
 ).length;
 
-status.textContent =
+const cancelledCount = snapshot.docs.filter(d => d.data().status === "キャンセル済み").length;
+ status.textContent =
   "注文件数：" + snapshot.size + "件" +
-  " ／ 未発送：" + (snapshot.size - shippedCount - refundedCount) + "件" +
+  " ／ 未発送：" + (snapshot.size - shippedCount - refundedCount - cancelledCount) + "件" +
   " ／ 発送済み：" + shippedCount + "件" +
-  " ／ 返金済み：" + refundedCount + "件";
+  " ／ 返金済み：" + refundedCount + "件" +
+   " ／ キャンセル済み：" + cancelledCount + "件";
 
     } catch (error) {
       if (run !== generation) return;
