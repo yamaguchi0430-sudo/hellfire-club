@@ -675,7 +675,13 @@ historyButton.onclick = async () => {
         "商品：" + (product.data()?.name || "商品情報なし") +
         "\n注文日：" + date +
         "\n購入数量：" + order.quantity + "個" +
-        "\n発送状況：" + (order.status || "未発送");
+    "\n支払い状況：" + (order.paymentStatus || "不明") +
+(order.paymentStatus === "返金済み"
+  ? "\n返金金額：" + (order.stripeRefundAmount ?? "不明") + "円"
+  : "") +
+"\n発送状況：" + (order.paymentStatus === "返金済み"
+  ? "発送不要（返金済み）"
+  : (order.status || "未発送"));
 
       panel.appendChild(card);
     }
