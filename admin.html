@@ -308,11 +308,18 @@ card.textContent +=
         const shipping = document.createElement("div");
         shipping.className = "shipping";
 
-        shipping.textContent =
-          "発送状況：" + (shipped ? "発送済み" : "未発送");
+  shipping.textContent =
+  "発送状況：" + (
+    data.paymentStatus === "返金済み"
+      ? (shipped ? "発送済み（返金済み）" : "発送不要（返金済み）")
+      : (shipped ? "発送済み" : "未発送")
+  );
 
-        shipping.style.color =
-          shipped ? "#55dd77" : "#ffbb44";
+shipping.style.color =
+  data.paymentStatus === "返金済み"
+    ? "#ff4444"
+    : (shipped ? "#55dd77" : "#ffbb44");
+
 
         card.appendChild(shipping);
 if (data.paymentMethod === "銀行振込" &&
@@ -496,7 +503,10 @@ if (data.paymentMethod === "銀行振込" &&
           }
         };
 
-        card.appendChild(shippingButton);
+   if (data.paymentStatus !== "返金済み") {
+  card.appendChild(shippingButton);
+}
+
         fragment.appendChild(card);
       }
 
