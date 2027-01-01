@@ -337,7 +337,7 @@ shipping.style.color =
           continue;
         }
         if (data.paymentMethod === "銀行振込" &&
-            data.paymentStatus === "未払い" && data.status === "未発送") {
+           data.paymentStatus === "未払い" && (data.status ?? "未発送") === "未発送") {
           const cancelButton = document.createElement("button");
           cancelButton.textContent = "注文キャンセル";
           cancelButton.style.background = "#aa3333";
@@ -350,7 +350,7 @@ shipping.style.color =
                 const ref = doc(db, "orders", item.id);
                 const snap = await tx.get(ref);
                 const o = snap.data();
-                if (!snap.exists() || o.status !== "未発送" ||
+               if (!snap.exists() || (o.status ?? "未発送") !== "未発送" ||
                     o.paymentMethod !== "銀行振込" || o.paymentStatus !== "未払い" ||
                     o.pointsAwarded === true || o.stockRestored === true) {
                   throw new Error("キャンセルできない注文状態です");
