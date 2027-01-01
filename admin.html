@@ -308,17 +308,23 @@ card.textContent +=
         const shipping = document.createElement("div");
         shipping.className = "shipping";
 
-  shipping.textContent =
+shipping.textContent =
   "発送状況：" + (
     data.paymentStatus === "返金済み"
       ? (shipped ? "発送済み（返金済み）" : "発送不要（返金済み）")
-      : (shipped ? "発送済み" : "未発送")
+      : shipped ? "発送済み"
+      : data.paymentStatus === "未払い"
+      ? "入金待ち"
+      : "未発送"
   );
 
 shipping.style.color =
   data.paymentStatus === "返金済み"
     ? "#ff4444"
-    : (shipped ? "#55dd77" : "#ffbb44");
+    : shipped ? "#55dd77"
+    : data.paymentStatus === "未払い"
+    ? "#ff8800"
+    : "#ffbb44";
 
 
         card.appendChild(shipping);
