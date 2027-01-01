@@ -504,14 +504,21 @@ if (data.paymentMethod === "銀行振込" &&
 
       orders.replaceChildren(fragment);
 
-    const shippedCount = snapshot.docs.filter(
-  d => d.data().status === "発送済み"
+  const refundedCount = snapshot.docs.filter(
+  d => d.data().paymentStatus === "返金済み"
+).length;
+
+const shippedCount = snapshot.docs.filter(
+  d => d.data().status === "発送済み" &&
+       d.data().paymentStatus !== "返金済み"
 ).length;
 
 status.textContent =
   "注文件数：" + snapshot.size + "件" +
-  " ／ 未発送：" + (snapshot.size - shippedCount) + "件" +
-  " ／ 発送済み：" + shippedCount + "件";
+  " ／ 未発送：" + (snapshot.size - shippedCount - refundedCount) + "件" +
+  " ／ 発送済み：" + shippedCount + "件" +
+  " ／ 返金済み：" + refundedCount + "件";
+
     } catch (error) {
       if (run !== generation) return;
 
