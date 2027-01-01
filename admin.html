@@ -509,7 +509,10 @@ if (data.paymentMethod === "銀行振込" &&
           }
         };
 
-   if (data.paymentStatus !== "返金済み") {
+if (
+  data.paymentStatus !== "返金済み" &&
+  data.paymentStatus !== "未払い"
+) {
   card.appendChild(shippingButton);
 }
 
